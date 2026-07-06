@@ -34,24 +34,13 @@ export const CATEGORY_ICON: Record<QuestCategory, CategoryMeta['icon']> =
     CategoryMeta['icon']
   >
 
-/** localStorage keys — namespaced under "arise.*". */
-export const STORAGE_KEYS = {
-  daily: 'arise.quests.daily',
-  longTerm: 'arise.quests.long-term',
-} as const
-
-export const SECTION_META: Record<
-  QuestType,
-  { title: string; subtitle: string; storageKey: string }
-> = {
+export const SECTION_META: Record<QuestType, { title: string; subtitle: string }> = {
   daily: {
     title: 'DAILY QUESTS',
     subtitle: 'Recurring routines and daily activities.',
-    storageKey: STORAGE_KEYS.daily,
   },
   'long-term': {
     title: 'LONG-TERM QUESTS',
     subtitle: 'Larger goals that take days, weeks, or months.',
-    storageKey: STORAGE_KEYS.longTerm,
   },
 }

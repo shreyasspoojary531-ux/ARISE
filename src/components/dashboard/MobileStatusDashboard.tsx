@@ -2,10 +2,8 @@
 
 import { motion } from 'framer-motion'
 import {
-  ACTIVE_QUESTS,
   ATTRIBUTES,
   AVAILABLE_STAT_POINTS,
-  LONG_TERM_QUESTS,
   PHYSICAL_FITNESS,
   PLAYER_STATUS,
 } from './mock-data'
@@ -14,7 +12,15 @@ import { StreakGridCard } from './StreakGridCard'
 import { ProfileFrame } from './ProfileFrame'
 import { useDashboard } from './DashboardShell'
 import { CreditsFooter } from './CreditsFooter'
+import { CreateQuestButton } from './quests/CreateQuestButton'
+import { useQuests } from './quests/useQuests'
+import { CATEGORY_ICON } from './quests/constants'
+import { formatTime } from './quests/QuestCard'
 import { cn } from '@/lib/utils'
+import type { DailyQuest, LongTermQuest } from './quests/types'
+
+const DAILY_DISPLAY_MAX = 2
+const LONG_TERM_DISPLAY_MAX = 1
 
 const PANEL_VARIANTS = {
   hidden: { opacity: 0, y: 16 },
@@ -42,6 +48,7 @@ const PANEL_VARIANTS = {
  */
 export function MobileStatusDashboard() {
   const { playerName, avatarUrl, age, level, rank } = useDashboard()
+  const { daily, longTerm } = useQuests()
 
   return (
     <div className="mx-auto flex w-full max-w-[480px] flex-col gap-3 px-4 pb-8 pt-4 lg:hidden">
@@ -76,7 +83,7 @@ export function MobileStatusDashboard() {
         <HudPanel header="ATTRIBUTES" rightHeader={<SectionLabel>6/6</SectionLabel>} className="flex flex-col">
           <MobileAttributesPanel />
         </HudPanel>
-        <HudPanel header="QUESTS" rightHeader={<SectionLabel>{ACTIVE_QUESTS.length + LONG_TERM_QUESTS.length} ACTIVE</SectionLabel>} className="flex flex-col">
+        <HudPanel header="QUESTS" rightHeader={<SectionLabel>{daily.length + longTerm.length} ACTIVE</SectionLabel>} className="flex flex-col">
           <MobileQuestPanel />
         </HudPanel>
       </motion.div>
@@ -193,14 +200,33 @@ function MobileAttributesPanel() {
 }
 
 function MobileQuestPanel() {
+  const { daily, longTerm, hydrated } = useQuests()
+  const dailyQuests = hydrated ? daily.slice(0, DAILY_DISPLAY_MAX) : []
+  const longTermQuest = hydrated ? longTerm.slice(0, LONG_TERM_DISPLAY_MAX)[0] : undefined
+
   return (
     <div className="flex flex-1 flex-col gap-2">
       {/* ── DAILY ─────────────────────────────────────────── */}
       <div className="flex flex-col gap-1.5">
         <SectionLabel className="text-cyan-400/70">DAILY</SectionLabel>
-        {ACTIVE_QUESTS.slice(0, 4).map((quest) => (
-          <MobileQuestItem key={quest.name} quest={quest} />
-        ))}
+        {!hydrated ? (
+          <div className="min-h-[64px]" />
+        ) : dailyQuests.length === 0 ? (
+          <div className="flex min-h-[64px] flex-1 items-center justify-center">
+            <CreateQuestButton type="daily" />
+          </div>
+        ) : (
+          <div className="flex min-h-[64px] flex-1 flex-col gap-1.5">
+            {dailyQuests.map((quest) => (
+              <MobileDailyQuestItem key={quest.id} quest={quest} />
+            ))}
+            {dailyQuests.length < DAILY_DISPLAY_MAX && (
+              <div className="flex flex-1 items-center justify-center">
+                <CreateQuestButton type="daily" />
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* ── Separator ─────────────────────────────────────── */}
@@ -211,30 +237,67 @@ function MobileQuestPanel() {
       </div>
 
       {/* ── LONG TERM ─────────────────────────────────────── */}
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-1 flex-col gap-1.5">
         <SectionLabel className="text-cyan-400/70">LONG TERM</SectionLabel>
-        {LONG_TERM_QUESTS.map((quest) => (
-          <MobileQuestItem key={quest.name} quest={quest} />
-        ))}
+        {!hydrated ? (
+          <div className="min-h-[36px]" />
+        ) : longTermQuest ? (
+          <MobileLongTermQuestItem quest={longTermQuest} />
+        ) : (
+          <div className="flex min-h-[36px] flex-1 items-center justify-center">
+            <CreateQuestButton type="long-term" />
+          </div>
+        )}
       </div>
     </div>
   )
 }
 
-function MobileQuestItem({ quest }: { quest: typeof ACTIVE_QUESTS[number] }) {
-  const complete = quest.progress >= 100
+function MobileDailyQuestItem({ quest }: { quest: DailyQuest }) {
+  const Icon = CATEGORY_ICON[quest.category]
   return (
-    <div
-      className="border border-neutral-900 bg-black/50 p-1.5 clip-hud-3"
-    >
+    <div className="border border-neutral-900 bg-black/50 p-1.5 clip-hud-3">
       <div className="flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1">
-          <quest.icon
-            className={cn(
-              'h-3 w-3 shrink-0',
-              complete ? 'text-green-500' : 'text-cyan-500/70',
-            )}
+          <Icon
+            className={cn('h-3 w-3 shrink-0', quest.completed ? 'text-green-500' : 'text-cyan-500/70')}
           />
+          <span className="truncate font-orbitron text-[8px] font-semibold tracking-wider text-neutral-200">
+            {quest.name}
+          </span>
+        </div>
+        <span
+          className={cn(
+            'shrink-0 font-orbitron text-[8px] font-bold tracking-wider',
+            quest.completed ? 'text-green-500' : 'text-cyan-400',
+          )}
+        >
+          {quest.completed ? 'CLEARED' : 'ACTIVE'}
+        </span>
+      </div>
+      <div className="mt-1 flex items-center gap-1.5">
+        <ProgressBar
+          value={quest.completed ? 100 : 0}
+          height="h-1"
+          barClassName={quest.completed ? 'bg-green-500 shadow-[0_0_8px_#22c55e]' : undefined}
+        />
+        <span className="shrink-0 text-right font-mono text-[7px] tracking-wider text-neutral-500">
+          {formatTime(quest.startTime)}
+        </span>
+      </div>
+    </div>
+  )
+}
+
+function MobileLongTermQuestItem({ quest }: { quest: LongTermQuest }) {
+  const Icon = CATEGORY_ICON[quest.category]
+  const pct = quest.completed ? 100 : quest.progress
+  const complete = pct >= 100
+  return (
+    <div className="border border-neutral-900 bg-black/50 p-1.5 clip-hud-3">
+      <div className="flex items-center justify-between gap-1">
+        <div className="flex min-w-0 items-center gap-1">
+          <Icon className={cn('h-3 w-3 shrink-0', complete ? 'text-green-500' : 'text-cyan-500/70')} />
           <span className="truncate font-orbitron text-[8px] font-semibold tracking-wider text-neutral-200">
             {quest.name}
           </span>
@@ -245,14 +308,11 @@ function MobileQuestItem({ quest }: { quest: typeof ACTIVE_QUESTS[number] }) {
             complete ? 'text-green-500' : 'text-cyan-400',
           )}
         >
-          +{quest.xp.toLocaleString()}
+          {pct}%
         </span>
       </div>
       <div className="mt-1 flex items-center gap-1.5">
-        <ProgressBar value={quest.progress} height="h-1" barClassName={complete ? 'bg-green-500 shadow-[0_0_8px_#22c55e]' : undefined} />
-        <span className="w-7 shrink-0 text-right font-mono text-[7px] tracking-wider text-neutral-500">
-          {quest.progress}%
-        </span>
+        <ProgressBar value={pct} height="h-1" barClassName={complete ? 'bg-green-500 shadow-[0_0_8px_#22c55e]' : undefined} />
       </div>
     </div>
   )

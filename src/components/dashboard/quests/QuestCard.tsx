@@ -13,7 +13,7 @@ import type { AnyQuest } from './types'
  */
 
 /** "06:00" → "06:00 AM" */
-function formatTime(time: string): string {
+export function formatTime(time: string): string {
   const [hStr, m] = time.split(':')
   const h = Number(hStr)
   if (Number.isNaN(h)) return time
@@ -23,7 +23,7 @@ function formatTime(time: string): string {
 }
 
 /** "2026-07-01" → "01 Jul 2026" */
-function formatDate(iso: string): string {
+export function formatDate(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
   return d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })

@@ -41,6 +41,11 @@ export default function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${orbitron.variable} h-full antialiased`}
+      // Dark Reader and similar extensions inject data-darkreader-* attributes
+      // into <html> before React hydrates. The app is already all-dark (no
+      // light mode to fight over), so this only silences that known extension
+      // noise — it doesn't hide real hydration mismatches in children.
+      suppressHydrationWarning
     >
       <body className="min-h-full bg-black text-white">{children}</body>
     </html>

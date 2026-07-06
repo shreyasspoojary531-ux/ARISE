@@ -1,6 +1,7 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { QuestSection } from './QuestSection'
 import { QuestModal } from './QuestModal'
 import { useQuests } from './useQuests'
@@ -22,6 +23,21 @@ export function QuestsPageContent() {
   const { daily, longTerm, hydrated, addQuest, updateQuest, deleteQuest, toggleComplete } =
     useQuests()
   const [modal, setModal] = useState<ModalState>({ open: false })
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
+  // Dashboard's "Create Quest" buttons link here with `?create=daily|long-term`
+  // so the modal opens automatically. Strip the param once handled so a
+  // refresh/back-nav doesn't reopen it.
+  useEffect(() => {
+    const create = searchParams.get('create')
+    if (create === 'daily' || create === 'long-term') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot sync from the URL to open the modal, mirrors the hydration pattern in useQuests.ts
+      setModal({ open: true, mode: 'create', type: create })
+      router.replace('/dashboard/quests', { scroll: false })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams])
 
   const openCreate = (type: 'daily' | 'long-term') =>
     setModal({ open: true, mode: 'create', type })
@@ -49,7 +65,7 @@ export function QuestsPageContent() {
           onCreate={() => openCreate('daily')}
           onEdit={openEdit}
           onToggle={(id) => toggleComplete(id, 'daily')}
-          onDelete={(id) => deleteQuest(id, 'daily')}
+          onDelete={(id) => deleteQuest(id)}
         />
       </div>
 
@@ -62,7 +78,7 @@ export function QuestsPageContent() {
           onCreate={() => openCreate('long-term')}
           onEdit={openEdit}
           onToggle={(id) => toggleComplete(id, 'long-term')}
-          onDelete={(id) => deleteQuest(id, 'long-term')}
+          onDelete={(id) => deleteQuest(id)}
         />
       </div>
 

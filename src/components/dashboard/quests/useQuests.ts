@@ -1,48 +1,32 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { STORAGE_KEYS } from './constants'
-import type { AnyQuest, DailyQuest, LongTermQuest, QuestDraft } from './types'
+import type { RealtimePostgresChangesPayload } from '@supabase/supabase-js'
+import { createClient } from '@/utils/supabase/client'
+import type { AnyQuest, DailyQuest, LongTermQuest, QuestCategory, QuestDraft, QuestType } from './types'
 
 /**
- * useQuests — client-side persistence layer for the Quests page.
+ * useQuests — Supabase-backed persistence + realtime sync for quests.
  *
- * Quests are stored per-browser in localStorage (namespaced `arise.quests.*`).
- * State is seeded empty and hydrated inside `useEffect` so the server-rendered
- * markup matches the first client render (no hydration mismatch — CLAUDE.md §6.3).
- * All storage access is wrapped in try/catch so private-mode / quota failures
- * degrade gracefully to an in-memory session.
- *
- * Returns one CRUD API per quest type. Long-term quest `progress` is recomputed
- * on every load against the current date so the progress bar stays accurate.
+ * Quests live in `public.quests` (RLS-scoped to the signed-in user, see
+ * supabase/migrations/20260706000000_quests_schema.sql). All writes go
+ * straight to Supabase; a single `postgres_changes` subscription is what
+ * updates local state, for both this tab's own writes and any change from
+ * another tab/device. That keeps one code path in sync instead of juggling
+ * optimistic updates + realtime echoes separately.
  */
 
-function loadQuests<T extends AnyQuest>(key: string, type: T['type']): T[] {
-  if (typeof window === 'undefined') return []
-  try {
-    const raw = window.localStorage.getItem(key)
-    if (!raw) return []
-    const parsed = JSON.parse(raw) as T[]
-    // Re-derive long-term progress so the bar reflects "today".
-    if (type === 'long-term') {
-      return (parsed as LongTermQuest[]).map((q) => ({
-        ...q,
-        progress: computeProgress(q.startDate, q.endDate),
-      })) as T[]
-    }
-    return parsed
-  } catch {
-    return []
-  }
-}
-
-function persist<T extends AnyQuest>(key: string, quests: T[]) {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(key, JSON.stringify(quests))
-  } catch {
-    // Quota / private-mode — silently keep in-memory state for this session.
-  }
+interface QuestRow {
+  id: string
+  type: QuestType
+  name: string
+  category: QuestCategory
+  completed: boolean
+  start_time: string | null
+  end_time: string | null
+  start_date: string | null
+  end_date: string | null
+  created_at: string
 }
 
 /** Fraction (0–100) of the date span elapsed as of today. Clamped to [0,100]. */
@@ -55,127 +39,158 @@ export function computeProgress(startDate: string, endDate: string): number {
   return Math.round(((clamped - start) / (end - start)) * 100)
 }
 
-function makeId(): string {
-  return `q_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`
+function rowToQuest(row: QuestRow): AnyQuest {
+  const base = {
+    id: row.id,
+    name: row.name,
+    category: row.category,
+    completed: row.completed,
+    createdAt: new Date(row.created_at).getTime(),
+  }
+  return row.type === 'daily'
+    ? { ...base, type: 'daily' as const, startTime: row.start_time!, endTime: row.end_time! }
+    : {
+        ...base,
+        type: 'long-term' as const,
+        startDate: row.start_date!,
+        endDate: row.end_date!,
+        progress: computeProgress(row.start_date!, row.end_date!),
+      }
 }
 
 export function useQuests() {
+  const supabase = createClient()
   const [daily, setDaily] = useState<DailyQuest[]>([])
   const [longTerm, setLongTerm] = useState<LongTermQuest[]>([])
   // Hydrated flag lets the UI distinguish "still loading" from "truly empty".
   const [hydrated, setHydrated] = useState(false)
+  const userIdRef = useRef<string | null>(null)
 
-  // Track which storage keys are active so persist runs only after hydration,
-  // never overwriting saved data with the initial [] on first effect run.
-  const ready = useRef(false)
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- One-shot hydration from localStorage; must run after mount to stay SSR-safe (same pattern as SystemNav/MobileNav)
-    setDaily(loadQuests<DailyQuest>(STORAGE_KEYS.daily, 'daily'))
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- see above
-    setLongTerm(loadQuests<LongTermQuest>(STORAGE_KEYS.longTerm, 'long-term'))
-    ready.current = true
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- see above
-    setHydrated(true)
+  const upsert = useCallback((row: QuestRow) => {
+    const quest = rowToQuest(row)
+    const setter = quest.type === 'daily' ? setDaily : setLongTerm
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- setDaily/setLongTerm narrow to their own quest type; the shared upsert path can't express that split statically
+    ;(setter as any)((prev: AnyQuest[]) => {
+      const idx = prev.findIndex((q) => q.id === quest.id)
+      if (idx === -1) return [...prev, quest]
+      const next = [...prev]
+      next[idx] = quest
+      return next
+    })
   }, [])
 
-  // Persist whenever quests change — but only after the initial hydration.
-  useEffect(() => {
-    if (ready.current) persist(STORAGE_KEYS.daily, daily)
-  }, [daily])
+  const remove = useCallback((id: string) => {
+    setDaily((prev) => prev.filter((q) => q.id !== id))
+    setLongTerm((prev) => prev.filter((q) => q.id !== id))
+  }, [])
 
   useEffect(() => {
-    if (ready.current) persist(STORAGE_KEYS.longTerm, longTerm)
-  }, [longTerm])
+    let cancelled = false
+    let channel: ReturnType<typeof supabase.channel> | undefined
+
+    async function init() {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser()
+      if (cancelled) return
+      if (!user) {
+        setHydrated(true)
+        return
+      }
+      userIdRef.current = user.id
+
+      const { data, error } = await supabase
+        .from('quests')
+        .select('*')
+        .order('created_at', { ascending: true })
+
+      if (!cancelled && !error && data) {
+        const rows = data as QuestRow[]
+        setDaily(rows.filter((r) => r.type === 'daily').map(rowToQuest) as DailyQuest[])
+        setLongTerm(rows.filter((r) => r.type === 'long-term').map(rowToQuest) as LongTermQuest[])
+      }
+      if (!cancelled) setHydrated(true)
+
+      // Realtime: any insert/update/delete on this user's quests (this tab,
+      // another tab, or another device) lands here and drives the UI.
+      // Topic must be unique per effect run — the Dashboard mounts multiple
+      // useQuests() instances at once (desktop + mobile widgets), and Strict
+      // Mode's mount→cleanup→mount can race the async removeChannel(), so a
+      // fixed `quests:${userId}` topic can collide with a still-subscribed
+      // channel and throw "cannot add postgres_changes callbacks after subscribe()".
+      channel = supabase
+        .channel(`quests:${user.id}:${Math.random().toString(36).slice(2)}`)
+        .on(
+          'postgres_changes',
+          { event: '*', schema: 'public', table: 'quests', filter: `user_id=eq.${user.id}` },
+          (payload: RealtimePostgresChangesPayload<QuestRow>) => {
+            if (payload.eventType === 'DELETE') {
+              remove((payload.old as { id: string }).id)
+            } else {
+              upsert(payload.new as QuestRow)
+            }
+          },
+        )
+        .subscribe()
+    }
+
+    init()
+
+    return () => {
+      cancelled = true
+      if (channel) supabase.removeChannel(channel)
+    }
+  }, [supabase, upsert, remove])
 
   const addQuest = useCallback(
-    (draft: QuestDraft) => {
-      const base = {
-        id: makeId(),
+    async (draft: QuestDraft) => {
+      const userId = userIdRef.current
+      if (!userId) return
+      await supabase.from('quests').insert({
+        user_id: userId,
+        type: draft.type,
         name: draft.name.trim(),
         category: draft.category,
-        completed: false,
-        createdAt: Date.now(),
-      }
-
-      if (draft.type === 'daily') {
-        const quest: DailyQuest = {
-          ...base,
-          type: 'daily',
-          startTime: draft.startTime,
-          endTime: draft.endTime,
-        }
-        setDaily((prev) => [...prev, quest])
-      } else {
-        const quest: LongTermQuest = {
-          ...base,
-          type: 'long-term',
-          startDate: draft.startDate,
-          endDate: draft.endDate,
-          progress: computeProgress(draft.startDate, draft.endDate),
-        }
-        setLongTerm((prev) => [...prev, quest])
-      }
+        start_time: draft.type === 'daily' ? draft.startTime : null,
+        end_time: draft.type === 'daily' ? draft.endTime : null,
+        start_date: draft.type === 'long-term' ? draft.startDate : null,
+        end_date: draft.type === 'long-term' ? draft.endDate : null,
+      })
     },
-    [],
+    [supabase],
   )
 
-  const updateQuest = useCallback((id: string, draft: QuestDraft) => {
-    if (draft.type === 'daily') {
-      setDaily((prev) =>
-        prev.map((q) =>
-          q.id === id
-            ? {
-                ...q,
-                name: draft.name.trim(),
-                category: draft.category,
-                startTime: draft.startTime,
-                endTime: draft.endTime,
-              }
-            : q,
-        ),
-      )
-    } else {
-      setLongTerm((prev) =>
-        prev.map((q) =>
-          q.id === id
-            ? {
-                ...q,
-                name: draft.name.trim(),
-                category: draft.category,
-                startDate: draft.startDate,
-                endDate: draft.endDate,
-                progress: computeProgress(draft.startDate, draft.endDate),
-              }
-            : q,
-        ),
-      )
-    }
-  }, [])
+  const updateQuest = useCallback(
+    async (id: string, draft: QuestDraft) => {
+      await supabase
+        .from('quests')
+        .update({
+          name: draft.name.trim(),
+          category: draft.category,
+          start_time: draft.type === 'daily' ? draft.startTime : null,
+          end_time: draft.type === 'daily' ? draft.endTime : null,
+          start_date: draft.type === 'long-term' ? draft.startDate : null,
+          end_date: draft.type === 'long-term' ? draft.endDate : null,
+        })
+        .eq('id', id)
+    },
+    [supabase],
+  )
 
   const deleteQuest = useCallback(
-    (id: string, type: 'daily' | 'long-term') => {
-      if (type === 'daily') setDaily((prev) => prev.filter((q) => q.id !== id))
-      else setLongTerm((prev) => prev.filter((q) => q.id !== id))
+    async (id: string) => {
+      await supabase.from('quests').delete().eq('id', id)
     },
-    [],
+    [supabase],
   )
 
   const toggleComplete = useCallback(
-    (id: string, type: 'daily' | 'long-term') => {
-      if (type === 'daily') {
-        setDaily((prev) => prev.map((q) => (q.id === id ? { ...q, completed: !q.completed } : q)))
-      } else {
-        setLongTerm((prev) =>
-          prev.map((q) =>
-            q.id === id
-              ? { ...q, completed: !q.completed, progress: !q.completed ? 100 : q.progress }
-              : q,
-          ),
-        )
-      }
+    async (id: string, type: 'daily' | 'long-term') => {
+      const quest = (type === 'daily' ? daily : longTerm).find((q) => q.id === id)
+      if (!quest) return
+      await supabase.from('quests').update({ completed: !quest.completed }).eq('id', id)
     },
-    [],
+    [supabase, daily, longTerm],
   )
 
   return {

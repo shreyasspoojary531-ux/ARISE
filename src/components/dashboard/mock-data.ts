@@ -129,24 +129,6 @@ export const PHYSICAL_FITNESS: FitnessStat[] = [
   { label: 'SLEEP SCORE',     value: '0', unit: '/100', icon: Moon },
 ]
 
-export interface Quest {
-  name: string
-  progress: number
-  xp: number
-  icon: LucideIcon
-}
-
-/** Daily quests reset every day. */
-export const ACTIVE_QUESTS: Quest[] = [
-  { name: 'MORNING WORKOUT', progress: 0, xp: 50, icon: Dumbbell },
-  { name: 'READ 30 MINUTES', progress: 0, xp: 40, icon: BookOpen },
-]
-
-/** Long-term quests — persistent multi-stage objectives. */
-export const LONG_TERM_QUESTS: Quest[] = [
-  { name: 'COMPLETE 30-DAY CHALLENGE', progress: 0, xp: 5000, icon: Trophy },
-]
-
 export interface SkillCard {
   name: string
   level: number
