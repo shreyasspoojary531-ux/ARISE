@@ -1,18 +1,20 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
+import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { Mail, AlertCircle, CheckCircle, ArrowLeft } from 'lucide-react'
+import { Mail, CheckCircle, ArrowLeft } from 'lucide-react'
 import { forgotPassword } from '@/app/auth/actions'
 import { AuthLayout } from '@/components/auth/AuthLayout'
 import { AuthCard } from '@/components/auth/AuthCard'
-import { cn } from '@/lib/utils'
+import { HudInput } from '@/components/ui/hud-input'
+import { FormErrorAlert } from '@/components/ui/form-error-alert'
+import { AsyncButton } from '@/components/ui/async-button'
 
 export default function ForgotPasswordPage() {
-  const [email, setEmail]          = useState('')
+  const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState('')
-  const [formError, setFormError]  = useState('')
+  const [formError, setFormError] = useState('')
   const [successMsg, setSuccessMsg] = useState('')
   const [isPending, startTransition] = useTransition()
 
@@ -77,75 +79,29 @@ export default function ForgotPasswordPage() {
               Enter the email address linked to your hunter profile. We&apos;ll send you a secure reset link.
             </p>
 
-            {/* Form-level error */}
-            <AnimatePresence>
-              {formError && (
-                <motion.div
-                  key="err"
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -6 }}
-                  className="flex items-start gap-2.5 border border-red-500/30 bg-red-500/10 px-3 py-3 [clip-path:polygon(0_4px,4px_0,100%_0,100%_calc(100%-4px),calc(100%-4px)_100%,0_100%)]"
-                >
-                  <AlertCircle size={13} className="text-red-400 shrink-0 mt-0.5" />
-                  <span className="font-sans text-xs text-red-300">{formError}</span>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <FormErrorAlert message={formError} />
 
-            {/* Email field */}
-            <div className="space-y-1.5">
-              <label htmlFor="email" className="block font-orbitron text-[9px] tracking-widest text-neutral-500 uppercase">
-                Email Address
-              </label>
-              <div className="relative">
-                <div className="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-700 pointer-events-none">
-                  <Mail size={13} />
-                </div>
-                <input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => { setEmail(e.target.value); setEmailError('') }}
-                  placeholder="hunter@arise.dev"
-                  autoComplete="email"
-                  className={cn(
-                    'w-full bg-neutral-900/60 border text-white text-sm font-sans placeholder:text-neutral-700',
-                    'pl-9 pr-4 py-3 outline-none transition-colors duration-200',
-                    '[clip-path:polygon(0_4px,4px_0,100%_0,100%_calc(100%-4px),calc(100%-4px)_100%,0_100%)]',
-                    emailError ? 'border-red-500/50' : 'border-neutral-800 focus:border-cyan-500/50',
-                  )}
-                />
-              </div>
-              {emailError && (
-                <p className="flex items-center gap-1.5 font-sans text-xs text-red-400">
-                  <AlertCircle size={10} /> {emailError}
-                </p>
-              )}
-            </div>
+            <HudInput
+              id="email"
+              label="Email Address"
+              type="email"
+              value={email}
+              onChange={(val) => { setEmail(val); setEmailError('') }}
+              placeholder="hunter@arise.dev"
+              autoComplete="email"
+              icon={<Mail size={13} />}
+              error={emailError}
+            />
 
-            {/* Submit */}
-            <motion.button
+            <AsyncButton
               type="submit"
-              disabled={isPending}
-              whileHover={isPending ? {} : { scale: 1.01 }}
-              whileTap={isPending ? {} : { scale: 0.99 }}
-              className="w-full relative flex items-center justify-center gap-2.5 font-orbitron text-[11px] tracking-widest uppercase font-bold py-3.5 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer [clip-path:polygon(0_6px,6px_0,100%_0,100%_calc(100%-6px),calc(100%-6px)_100%,0_100%)]
-                before:absolute before:inset-0 before:-z-10 before:[clip-path:polygon(0_6px,6px_0,100%_0,100%_calc(100%-6px),calc(100%-6px)_100%,0_100%)]
-                before:bg-cyan-500/30 hover:before:bg-cyan-400/40 before:transition-colors
-                after:absolute after:inset-[1px] after:-z-10 after:[clip-path:polygon(0_5px,5px_0,100%_0,100%_calc(100%-5px),calc(100%-5px)_100%,0_100%)]
-                after:bg-cyan-950/30 after:transition-colors
-                text-cyan-400 hover:text-cyan-300"
+              isPending={isPending}
+              loadingText="Transmitting..."
+              variant="cyan"
+              className="w-full h-12"
             >
-              {isPending ? (
-                <>
-                  <div className="w-3.5 h-3.5 rounded-full border border-cyan-700 border-t-cyan-400 animate-spin" />
-                  Transmitting...
-                </>
-              ) : (
-                'Send Reset Link'
-              )}
-            </motion.button>
+              Send Reset Link
+            </AsyncButton>
 
             <p className="text-center font-sans text-xs text-neutral-600">
               Remember your credentials?{' '}

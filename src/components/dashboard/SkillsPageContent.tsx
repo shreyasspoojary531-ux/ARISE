@@ -1,5 +1,5 @@
 import { SKILLS, MENTAL_DISCIPLINES, KNOWLEDGE_TREE_LEVEL, KNOWLEDGE_TREE_MAX, MENTAL_FORTITUDE_SCORE } from './mock-data'
-import { HudPanel, PanelHeader, ProgressBar, SectionLabel } from './primitives'
+import { HudPanel, ProgressBar, SectionLabel } from './primitives'
 
 /**
  * SkillsPageContent — Server Component (no client JS).

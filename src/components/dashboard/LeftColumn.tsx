@@ -7,8 +7,7 @@ import {
   AVAILABLE_STAT_POINTS,
   PLAYER_STATUS,
 } from './mock-data'
-import { HudPanel, PanelHeader, ProgressBar, SectionLabel } from './primitives'
-import { cn } from '@/lib/utils'
+import { HudPanel, ProgressBar, SectionLabel } from './primitives'
 
 // Staggered entrance for the column's panels.
 const PANEL_VARIANTS = {

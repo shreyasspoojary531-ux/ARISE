@@ -1,14 +1,20 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { LogOut } from 'lucide-react'
+import dynamic from 'next/dynamic'
 import { DashboardBackground } from './DashboardBackground'
-import { MobileNav } from './MobileNav'
 import { NAV_TABS, type NavTab } from './mock-data'
 import { cn } from '@/lib/utils'
+import { HudTooltip } from '@/components/ui/hud-tooltip'
+
+const MobileNav = dynamic(
+  () => import('./MobileNav').then((m) => m.MobileNav),
+  { ssr: false }
+)
 
 interface DashboardContextValue {
   playerName: string
@@ -99,6 +105,14 @@ export function DashboardShell({
 // of the line structure. Energy nodes, junction markers, and tick marks
 // illuminate the rail as HUD indicators.
 
+// Module-level constant — never re-allocated on render.
+const TAB_ROUTES: Record<NavTab, string> = {
+  STATUS: '/dashboard',
+  SKILLS: '/dashboard/skills',
+  INVENTORY: '/dashboard/inventory',
+  QUESTS: '/dashboard/quests',
+}
+
 function SystemNav({
   playerName,
   avatarUrl,
@@ -114,28 +128,13 @@ function SystemNav({
 }) {
   const pathname = usePathname()
 
-  // Guard against hydration mismatch: usePathname() is null during SSR but
-  // resolves on the client. We freeze the active tab to 'STATUS' until the
-  // component has mounted client-side, then recompute from the real path.
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => { setMounted(true) }, [])
-
-  // Resolve active tab from the current pathname.
-  const activeTab: NavTab = (() => {
-    if (!mounted) return 'STATUS'
-    if (pathname.includes('/skills')) return 'SKILLS'
-    if (pathname.includes('/inventory')) return 'INVENTORY'
-    if (pathname.includes('/quests')) return 'QUESTS'
-    return 'STATUS'
-  })()
-
-  // Map tabs to routes (STATUS is the root `/dashboard`).
-  const tabRoute: Record<NavTab, string> = {
-    STATUS: '/dashboard',
-    SKILLS: '/dashboard/skills',
-    INVENTORY: '/dashboard/inventory',
-    QUESTS: '/dashboard/quests',
-  }
+  // usePathname() in the App Router returns the real path synchronously on
+  // both server and client — no hydration mismatch, no useEffect needed.
+  const activeTab: NavTab =
+    pathname.includes('/skills') ? 'SKILLS'
+    : pathname.includes('/inventory') ? 'INVENTORY'
+    : pathname.includes('/quests') ? 'QUESTS'
+    : 'STATUS'
 
   return (
     <nav className="relative z-20 flex-shrink-0 h-[60px]">
@@ -361,51 +360,55 @@ function SystemNav({
 
         {/* ── Profile avatar + Logout (right side) — scaled down, vertically centered ── */}
         <div className="relative z-20 flex items-center gap-2">
-          <Link
-            href="/dashboard"
-            aria-label="Profile"
-            className="group relative flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-200 hover:scale-105"
-          >
-            {/* Glowing ring */}
-            <span className="pointer-events-none absolute inset-0 rounded-full border border-cyan-500/20 transition-colors duration-200 group-hover:border-cyan-400/70 group-hover:shadow-[0_0_10px_-2px_rgba(0,212,255,0.4)]" />
-            {/* Cross-hair bracket ticks */}
-            <span className="pointer-events-none absolute -top-px left-1/2 h-1 w-px -translate-x-1/2 bg-cyan-400/70" />
-            <span className="pointer-events-none absolute -bottom-px left-1/2 h-1 w-px -translate-x-1/2 bg-cyan-400/70" />
-            <span className="pointer-events-none absolute top-1/2 -left-px h-px w-1 -translate-y-1/2 bg-cyan-400/70" />
-            <span className="pointer-events-none absolute top-1/2 -right-px h-px w-1 -translate-y-1/2 bg-cyan-400/70" />
-            {avatarUrl ? (
-              <Image
-                src={avatarUrl}
-                alt={playerName}
-                width={24}
-                height={24}
-                className="h-6 w-6 rounded-full border border-neutral-800 object-cover"
-              />
-            ) : (
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-neutral-800 bg-neutral-950 font-orbitron text-[10px] font-bold text-cyan-300">
-                {playerName[0]?.toUpperCase()}
+          <HudTooltip label="Hunter Profile" side="bottom">
+            <Link
+              href="/dashboard"
+              aria-label="Profile"
+              className="group relative flex h-8 w-8 items-center justify-center rounded-full transition-transform duration-200 hover:scale-105"
+            >
+              {/* Glowing ring */}
+              <span className="pointer-events-none absolute inset-0 rounded-full border border-cyan-500/20 transition-colors duration-200 group-hover:border-cyan-400/70 group-hover:shadow-[0_0_10px_-2px_rgba(0,212,255,0.4)]" />
+              {/* Cross-hair bracket ticks */}
+              <span className="pointer-events-none absolute -top-px left-1/2 h-1 w-px -translate-x-1/2 bg-cyan-400/70" />
+              <span className="pointer-events-none absolute -bottom-px left-1/2 h-1 w-px -translate-x-1/2 bg-cyan-400/70" />
+              <span className="pointer-events-none absolute top-1/2 -left-px h-px w-1 -translate-y-1/2 bg-cyan-400/70" />
+              <span className="pointer-events-none absolute top-1/2 -right-px h-px w-1 -translate-y-1/2 bg-cyan-400/70" />
+              {avatarUrl ? (
+                <Image
+                  src={avatarUrl}
+                  alt={playerName}
+                  width={24}
+                  height={24}
+                  className="h-6 w-6 rounded-full border border-neutral-800 object-cover"
+                />
+              ) : (
+                <span className="flex h-6 w-6 items-center justify-center rounded-full border border-neutral-800 bg-neutral-950 font-orbitron text-[10px] font-bold text-cyan-300">
+                  {playerName[0]?.toUpperCase()}
+                </span>
+              )}
+              {/* Online ping indicator */}
+              <span className="absolute -right-0.5 -top-0.5 flex h-1.5 w-1.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500/60" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green-500" />
               </span>
-            )}
-            {/* Online ping indicator */}
-            <span className="absolute -right-0.5 -top-0.5 flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500/60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-green-500" />
-            </span>
-          </Link>
+            </Link>
+          </HudTooltip>
 
           <form action={logoutAction}>
-            <button
-              type="submit"
-              aria-label="Logout"
-              className="group relative flex h-8 w-8 items-center justify-center border border-neutral-800 bg-black/40 text-neutral-500 transition-all duration-200 hover:border-red-500/50 hover:text-red-400 hover:shadow-[0_0_16px_-6px_rgba(239,68,68,0.6)] clip-hud-3"
-            >
-              {/* Corner accents */}
-              <span className="pointer-events-none absolute left-0 top-0 h-1.5 w-px bg-neutral-700 transition-colors group-hover:bg-red-500/60" />
-              <span className="pointer-events-none absolute left-0 top-0 h-px w-1.5 bg-neutral-700 transition-colors group-hover:bg-red-500/60" />
-              <span className="pointer-events-none absolute right-0 bottom-0 h-1.5 w-px bg-neutral-700 transition-colors group-hover:bg-red-500/60" />
-              <span className="pointer-events-none absolute right-0 bottom-0 h-px w-1.5 bg-neutral-700 transition-colors group-hover:bg-red-500/60" />
-              <LogOut className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-px" />
-            </button>
+            <HudTooltip label="Logout System" side="bottom">
+              <button
+                type="submit"
+                aria-label="Logout"
+                className="group relative flex h-8 w-8 items-center justify-center border border-neutral-800 bg-black/40 text-neutral-500 transition-all duration-200 hover:border-red-500/50 hover:text-red-400 hover:shadow-[0_0_16px_-6px_rgba(239,68,68,0.6)] clip-hud-3"
+              >
+                {/* Corner accents */}
+                <span className="pointer-events-none absolute left-0 top-0 h-1.5 w-px bg-neutral-700 transition-colors group-hover:bg-red-500/60" />
+                <span className="pointer-events-none absolute left-0 top-0 h-px w-1.5 bg-neutral-700 transition-colors group-hover:bg-red-500/60" />
+                <span className="pointer-events-none absolute right-0 bottom-0 h-1.5 w-px bg-neutral-700 transition-colors group-hover:bg-red-500/60" />
+                <span className="pointer-events-none absolute right-0 bottom-0 h-px w-1.5 bg-neutral-700 transition-colors group-hover:bg-red-500/60" />
+                <LogOut className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-px" />
+              </button>
+            </HudTooltip>
           </form>
         </div>
       </div>
@@ -416,7 +419,7 @@ function SystemNav({
       <div className="absolute inset-x-0 bottom-[7px] z-20 flex items-center justify-center gap-6 sm:gap-10">
         {NAV_TABS.map((tab) => {
           const active = tab === activeTab
-          const href = tabRoute[tab]
+          const href = TAB_ROUTES[tab]
 
           return (
             <Link
