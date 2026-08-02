@@ -56,7 +56,7 @@ export function QuestEmptyState() {
       </div>
 
       {/* Faint HUD metadata */}
-      <span className="font-mono text-[8px] tracking-wider text-neutral-700">
+      <span className="font-mono text-[10px] tracking-wider text-neutral-700">
         SYS // AWAITING QUEST INPUT
       </span>
     </div>

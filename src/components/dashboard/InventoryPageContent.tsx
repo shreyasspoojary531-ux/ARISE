@@ -49,7 +49,7 @@ function InventoryStat({ label, value }: { label: string; value: string | number
     <div
       className="border border-neutral-900 bg-black/40 px-3 py-2 clip-hud-4"
     >
-      <span className="font-orbitron text-[8px] tracking-widest text-neutral-600">{label}</span>
+      <span className="font-orbitron text-[10px] tracking-widest text-neutral-600">{label}</span>
       <div className="mt-0.5 font-orbitron text-base font-bold text-cyan-400">{value}</div>
     </div>
   )

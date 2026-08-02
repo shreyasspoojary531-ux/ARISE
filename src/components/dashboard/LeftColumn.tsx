@@ -61,11 +61,11 @@ function StatusPanel() {
       {/* Level + rank header */}
       <div className="grid grid-cols-2 gap-2">
         <div className="border border-neutral-900 bg-black/50 px-3 py-1.5 clip-hud-4">
-          <div className="font-orbitron text-[8px] tracking-widest text-neutral-600">LEVEL</div>
+          <div className="font-orbitron text-[10px] tracking-widest text-neutral-600">LEVEL</div>
           <div className="font-orbitron text-xl font-black text-white">{level}</div>
         </div>
         <div className="border border-cyan-500/20 bg-cyan-500/5 px-3 py-1.5 clip-hud-4">
-          <div className="font-orbitron text-[8px] tracking-widest text-cyan-400/70">RANK</div>
+          <div className="font-orbitron text-[10px] tracking-widest text-cyan-400/70">RANK</div>
           <div className="font-orbitron text-xl font-black text-cyan-400">{rank}</div>
         </div>
       </div>
@@ -74,7 +74,7 @@ function StatusPanel() {
       <div className="space-y-1">
         <div className="flex items-center justify-between">
           <SectionLabel>EXPERIENCE</SectionLabel>
-          <span className="font-mono text-[9px] tracking-wider text-neutral-500">
+          <span className="font-mono text-[11px] tracking-wider text-neutral-500">
             <span className="font-semibold text-cyan-400">{xpCurrent.toLocaleString()}</span> / {xpMax.toLocaleString()}
           </span>
         </div>
@@ -85,18 +85,18 @@ function StatusPanel() {
       <div className="space-y-1 border-t border-neutral-900 pt-2">
         <div className="flex items-center justify-between">
           <SectionLabel>TITLE</SectionLabel>
-          <span className="font-orbitron text-[9px] font-bold tracking-widest text-cyan-300">{title}</span>
+          <span className="font-orbitron text-[11px] font-bold tracking-widest text-cyan-300">{title}</span>
         </div>
         <div className="flex items-center justify-between">
           <SectionLabel>JOB CLASS</SectionLabel>
-          <span className="font-orbitron text-[9px] font-bold tracking-widest text-neutral-300">{job}</span>
+          <span className="font-orbitron text-[11px] font-bold tracking-widest text-neutral-300">{job}</span>
         </div>
       </div>
 
       {/* Next-level hint */}
       <div className="flex items-center justify-between border-t border-neutral-900 pt-2">
-        <span className="font-mono text-[8px] tracking-wider text-neutral-700">NEXT LV // {xpMax - xpCurrent} XP</span>
-        <span className="font-mono text-[8px] tracking-wider text-neutral-700">{Math.round(xpPct)}%</span>
+        <span className="font-mono text-[10px] tracking-wider text-neutral-700">NEXT LV // {xpMax - xpCurrent} XP</span>
+        <span className="font-mono text-[10px] tracking-wider text-neutral-700">{Math.round(xpPct)}%</span>
       </div>
     </div>
   )
@@ -110,15 +110,15 @@ function AttributesPanel() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <attr.icon className="h-3 w-3 text-cyan-500/70" />
-              <span className="font-orbitron text-[9px] font-semibold tracking-widest text-neutral-300">
+              <span className="font-orbitron text-[11px] font-semibold tracking-widest text-neutral-300">
                 {attr.name}
               </span>
             </div>
             <div className="flex items-baseline gap-1">
               {attr.bonus > 0 && (
-                <span className="font-orbitron text-[8px] font-bold text-green-500">+{attr.bonus}</span>
+                <span className="font-orbitron text-[10px] font-bold text-green-500">+{attr.bonus}</span>
               )}
-              <span className="font-mono text-[9px] tracking-wider text-neutral-500">
+              <span className="font-mono text-[11px] tracking-wider text-neutral-500">
                 <span className="font-semibold text-white">{attr.value}</span>
               </span>
             </div>
@@ -139,7 +139,7 @@ function StatPointsPanel() {
       <div className="flex items-center justify-between">
         <div>
           <SectionLabel className="text-cyan-400/80">AVAILABLE STAT POINTS</SectionLabel>
-          <p className="mt-0.5 font-sans text-[9px] text-neutral-500">Allocate to ascend</p>
+          <p className="mt-0.5 font-sans text-[11px] text-neutral-500">Allocate to ascend</p>
         </div>
         <span className="font-orbitron text-3xl font-black text-cyan-400 [text-shadow:0_0_18px_rgba(0,212,255,0.6)] animate-pulse-glow">
           {AVAILABLE_STAT_POINTS}

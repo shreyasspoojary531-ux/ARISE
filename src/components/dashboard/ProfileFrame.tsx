@@ -145,7 +145,7 @@ export function ProfileFrame({ playerName, avatarUrl, age, level, rank }: Profil
 
       {/* Identity readout — compact */}
       <div className="relative mt-4 flex flex-col items-center">
-        <span className="font-orbitron text-[8px] tracking-[0.35em] text-cyan-400 uppercase">
+        <span className="font-orbitron text-[10px] tracking-[0.35em] text-cyan-400 uppercase">
           Hunter Profile
         </span>
         <h2 className="mt-1 font-orbitron text-xl font-black tracking-widest text-white uppercase sm:text-2xl">
@@ -167,7 +167,7 @@ export function ProfileFrame({ playerName, avatarUrl, age, level, rank }: Profil
 function ReadoutChip({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
   return (
     <div className="flex flex-col items-center">
-      <span className="font-orbitron text-[8px] tracking-widest text-neutral-600 uppercase">{label}</span>
+      <span className="font-orbitron text-[10px] tracking-widest text-neutral-600 uppercase">{label}</span>
       <span className={cn('font-orbitron text-sm font-bold', accent ? 'text-cyan-400' : 'text-white')}>
         {value}
       </span>

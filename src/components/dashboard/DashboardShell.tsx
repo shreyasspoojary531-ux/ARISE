@@ -338,21 +338,21 @@ function SystemNav({
                 />
               ))}
             </span>
-            <span className="font-orbitron text-[9px] font-bold text-cyan-400/60 tracking-wider">0</span>
+            <span className="font-orbitron text-[11px] font-bold text-cyan-400/60 tracking-wider">0</span>
           </span>
 
           <span className="h-3 w-px bg-neutral-800" />
 
           <span className="flex items-center gap-1.5">
             <span className="font-orbitron text-[7px] tracking-[0.3em] text-neutral-600 uppercase">LV</span>
-            <span className="font-orbitron text-[9px] font-bold text-cyan-400/60 tracking-wider">{level}</span>
+            <span className="font-orbitron text-[11px] font-bold text-cyan-400/60 tracking-wider">{level}</span>
           </span>
 
           <span className="h-3 w-px bg-neutral-800" />
 
           <span className="flex items-center gap-1.5">
             <span className="font-orbitron text-[7px] tracking-[0.3em] text-neutral-600 uppercase">RANK</span>
-            <span className="font-orbitron text-[9px] font-bold text-cyan-400/70 tracking-wider">{rank}</span>
+            <span className="font-orbitron text-[11px] font-bold text-cyan-400/70 tracking-wider">{rank}</span>
           </span>
         </div>
 
@@ -382,7 +382,7 @@ function SystemNav({
                 className="h-6 w-6 rounded-full border border-neutral-800 object-cover"
               />
             ) : (
-              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-neutral-800 bg-neutral-950 font-orbitron text-[8px] font-bold text-cyan-300">
+              <span className="flex h-6 w-6 items-center justify-center rounded-full border border-neutral-800 bg-neutral-950 font-orbitron text-[10px] font-bold text-cyan-300">
                 {playerName[0]?.toUpperCase()}
               </span>
             )}
@@ -424,7 +424,7 @@ function SystemNav({
               href={href}
               aria-current={active ? 'page' : undefined}
               className={cn(
-                'relative px-2 py-0.5 font-orbitron text-[9px] sm:text-[10px] font-semibold tracking-[0.2em] uppercase transition-all duration-300',
+                'relative px-2 py-0.5 font-orbitron text-[11px] sm:text-[10px] font-semibold tracking-[0.2em] uppercase transition-all duration-300',
                 active
                   ? 'text-cyan-300 [text-shadow:0_0_14px_rgba(0,212,255,0.8),0_0_28px_rgba(0,212,255,0.4)]'
                   : 'text-neutral-500 hover:text-neutral-200 hover:[text-shadow:0_0_6px_rgba(0,212,255,0.2)]',

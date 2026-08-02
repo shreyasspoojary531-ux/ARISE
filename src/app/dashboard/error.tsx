@@ -46,7 +46,7 @@ export default function DashboardError({
         </p>
 
         {error.digest && (
-          <p className="mt-3 font-mono text-[9px] tracking-wider text-neutral-700">
+          <p className="mt-3 font-mono text-[11px] tracking-wider text-neutral-700">
             ERR.CODE // {error.digest}
           </p>
         )}

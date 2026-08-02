@@ -118,12 +118,12 @@ export function MobileStatusDashboard() {
 
       {/* Thin HUD footer */}
       <footer className="flex items-center justify-between border-t border-neutral-900 pt-2">
-        <span className="font-mono text-[8px] tracking-wider text-neutral-800">
+        <span className="font-mono text-[10px] tracking-wider text-neutral-800">
           ARISE.SYS // STATUS_MODULE
         </span>
         <div className="flex items-center gap-2">
           <span className="w-1 h-1 bg-green-500 rounded-full animate-ping" />
-          <span className="font-orbitron text-[9px] tracking-[0.3em] text-green-500 uppercase">
+          <span className="font-orbitron text-[11px] tracking-[0.3em] text-green-500 uppercase">
             Online
           </span>
         </div>
@@ -146,7 +146,7 @@ function MobileStatusStrip() {
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <SectionLabel>EXPERIENCE</SectionLabel>
-            <span className="font-mono text-[9px] tracking-wider text-neutral-500">
+            <span className="font-mono text-[11px] tracking-wider text-neutral-500">
               <span className="font-semibold text-cyan-400">{xpCurrent.toLocaleString()}</span> / {xpMax.toLocaleString()}
             </span>
           </div>
@@ -155,16 +155,16 @@ function MobileStatusStrip() {
         <div className="space-y-1 border-t border-neutral-900 pt-2">
           <div className="flex items-center justify-between">
             <SectionLabel>TITLE</SectionLabel>
-            <span className="font-orbitron text-[9px] font-bold tracking-widest text-cyan-300">{title}</span>
+            <span className="font-orbitron text-[11px] font-bold tracking-widest text-cyan-300">{title}</span>
           </div>
           <div className="flex items-center justify-between">
             <SectionLabel>JOB CLASS</SectionLabel>
-            <span className="font-orbitron text-[9px] font-bold tracking-widest text-neutral-300">{job}</span>
+            <span className="font-orbitron text-[11px] font-bold tracking-widest text-neutral-300">{job}</span>
           </div>
         </div>
         <div className="flex items-center justify-between border-t border-neutral-900 pt-2">
-          <span className="font-mono text-[8px] tracking-wider text-neutral-700">NEXT LV // {xpMax - xpCurrent} XP</span>
-          <span className="font-mono text-[8px] tracking-wider text-neutral-700">{Math.round(xpPct)}%</span>
+          <span className="font-mono text-[10px] tracking-wider text-neutral-700">NEXT LV // {xpMax - xpCurrent} XP</span>
+          <span className="font-mono text-[10px] tracking-wider text-neutral-700">{Math.round(xpPct)}%</span>
         </div>
       </div>
     </HudPanel>
@@ -179,7 +179,7 @@ function MobileAttributesPanel() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-1.5">
               <attr.icon className="h-3 w-3 text-cyan-500/70" />
-              <span className="font-orbitron text-[8px] font-semibold tracking-wider text-neutral-300">
+              <span className="font-orbitron text-[10px] font-semibold tracking-wider text-neutral-300">
                 {attr.name}
               </span>
             </div>
@@ -187,7 +187,7 @@ function MobileAttributesPanel() {
               {attr.bonus > 0 && (
                 <span className="font-orbitron text-[7px] font-bold text-green-500">+{attr.bonus}</span>
               )}
-              <span className="font-mono text-[9px] tracking-wider text-neutral-500">
+              <span className="font-mono text-[11px] tracking-wider text-neutral-500">
                 <span className="font-semibold text-white">{attr.value}</span>
               </span>
             </div>
@@ -262,13 +262,13 @@ function MobileDailyQuestItem({ quest }: { quest: DailyQuest }) {
           <Icon
             className={cn('h-3 w-3 shrink-0', quest.completed ? 'text-green-500' : 'text-cyan-500/70')}
           />
-          <span className="truncate font-orbitron text-[8px] font-semibold tracking-wider text-neutral-200">
+          <span className="truncate font-orbitron text-[10px] font-semibold tracking-wider text-neutral-200">
             {quest.name}
           </span>
         </div>
         <span
           className={cn(
-            'shrink-0 font-orbitron text-[8px] font-bold tracking-wider',
+            'shrink-0 font-orbitron text-[10px] font-bold tracking-wider',
             quest.completed ? 'text-green-500' : 'text-cyan-400',
           )}
         >
@@ -298,13 +298,13 @@ function MobileLongTermQuestItem({ quest }: { quest: LongTermQuest }) {
       <div className="flex items-center justify-between gap-1">
         <div className="flex min-w-0 items-center gap-1">
           <Icon className={cn('h-3 w-3 shrink-0', complete ? 'text-green-500' : 'text-cyan-500/70')} />
-          <span className="truncate font-orbitron text-[8px] font-semibold tracking-wider text-neutral-200">
+          <span className="truncate font-orbitron text-[10px] font-semibold tracking-wider text-neutral-200">
             {quest.name}
           </span>
         </div>
         <span
           className={cn(
-            'shrink-0 font-orbitron text-[8px] font-bold tracking-wider',
+            'shrink-0 font-orbitron text-[10px] font-bold tracking-wider',
             complete ? 'text-green-500' : 'text-cyan-400',
           )}
         >
@@ -327,7 +327,7 @@ function MobileStatPointsPanel() {
       <div className="flex items-center justify-between">
         <div>
           <SectionLabel className="text-cyan-400/80">AVAILABLE STAT POINTS</SectionLabel>
-          <p className="mt-0.5 font-sans text-[9px] text-neutral-500">Allocate to ascend</p>
+          <p className="mt-0.5 font-sans text-[11px] text-neutral-500">Allocate to ascend</p>
         </div>
         <span className="font-orbitron text-3xl font-black text-cyan-400 [text-shadow:0_0_18px_rgba(0,212,255,0.6)] animate-pulse-glow">
           {AVAILABLE_STAT_POINTS}

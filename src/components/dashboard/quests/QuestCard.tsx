@@ -128,7 +128,7 @@ export function QuestCard({ quest, onToggle, onEdit, onDelete }: QuestCardProps)
                     <button
                       type="button"
                       onClick={() => onDelete(quest.id)}
-                      className="flex h-6 sm:h-7 items-center gap-1 border border-red-500/50 bg-red-500/10 px-2 font-orbitron text-[8px] font-bold tracking-wider uppercase text-red-300 transition-colors hover:bg-red-500/20 clip-hud-3"
+                      className="flex h-6 sm:h-7 items-center gap-1 border border-red-500/50 bg-red-500/10 px-2 font-orbitron text-[10px] font-bold tracking-wider uppercase text-red-300 transition-colors hover:bg-red-500/20 clip-hud-3"
                     >
                       Delete?
                     </button>
@@ -149,7 +149,7 @@ export function QuestCard({ quest, onToggle, onEdit, onDelete }: QuestCardProps)
           {/* Category badge */}
           <div className="mt-1.5 inline-flex items-center gap-1.5 border border-neutral-800 bg-neutral-950/60 px-2 py-0.5 [clip-path:polygon(0_2px,2px_0,100%_0,100%_calc(100%-2px),calc(100%-2px)_100%,0_100%)]">
             <Icon className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-cyan-500/70" />
-            <span className="font-orbitron text-[7px] sm:text-[8px] font-semibold tracking-widest uppercase text-neutral-400">
+            <span className="font-orbitron text-[7px] sm:text-[10px] font-semibold tracking-widest uppercase text-neutral-400">
               {quest.category}
             </span>
           </div>
@@ -161,7 +161,7 @@ export function QuestCard({ quest, onToggle, onEdit, onDelete }: QuestCardProps)
         {isDaily ? (
           <>
             <Clock className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-neutral-600" />
-            <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-cyan-400/80">
+            <span className="font-mono text-[11px] sm:text-[10px] tracking-wider text-cyan-400/80">
               {formatTime((quest as AnyQuest & { startTime: string }).startTime)} →{' '}
               {formatTime((quest as AnyQuest & { endTime: string }).endTime)}
             </span>
@@ -169,7 +169,7 @@ export function QuestCard({ quest, onToggle, onEdit, onDelete }: QuestCardProps)
         ) : (
           <>
             <Calendar className="h-2.5 w-2.5 sm:h-3 sm:w-3 text-neutral-600" />
-            <span className="font-mono text-[9px] sm:text-[10px] tracking-wider text-cyan-400/80">
+            <span className="font-mono text-[11px] sm:text-[10px] tracking-wider text-cyan-400/80">
               {formatDate((quest as AnyQuest & { startDate: string }).startDate)} →{' '}
               {formatDate((quest as AnyQuest & { endDate: string }).endDate)}
             </span>
@@ -181,10 +181,10 @@ export function QuestCard({ quest, onToggle, onEdit, onDelete }: QuestCardProps)
       {!isDaily && (
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="font-mono text-[7px] sm:text-[8px] tracking-wider text-neutral-700">
+            <span className="font-mono text-[7px] sm:text-[10px] tracking-wider text-neutral-700">
               {quest.completed ? 'COMPLETED' : 'PROGRESS'}
             </span>
-            <span className="font-orbitron text-[8px] sm:text-[9px] font-bold text-cyan-400">
+            <span className="font-orbitron text-[10px] sm:text-[11px] font-bold text-cyan-400">
               {(quest as AnyQuest & { progress: number }).progress}%
             </span>
           </div>
@@ -200,7 +200,7 @@ export function QuestCard({ quest, onToggle, onEdit, onDelete }: QuestCardProps)
         <div className="flex items-center justify-end">
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 px-2 py-0.5 font-orbitron text-[7px] sm:text-[8px] font-bold tracking-widest uppercase [clip-path:polygon(0_2px,2px_0,100%_0,100%_calc(100%-2px),calc(100%-2px)_100%,0_100%)]',
+              'inline-flex items-center gap-1.5 px-2 py-0.5 font-orbitron text-[7px] sm:text-[10px] font-bold tracking-widest uppercase [clip-path:polygon(0_2px,2px_0,100%_0,100%_calc(100%-2px),calc(100%-2px)_100%,0_100%)]',
               quest.completed
                 ? 'border border-green-500/40 bg-green-500/10 text-green-400'
                 : 'border border-neutral-800 bg-black/40 text-neutral-500',

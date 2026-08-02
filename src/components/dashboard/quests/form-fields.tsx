@@ -33,7 +33,7 @@ export function TextField(props: TextFieldProps) {
       {...props}
       // ponytail: quest forms use responsive sizing vs auth's fixed sizing
       inputClassName="text-xs sm:text-sm px-3 py-2.5 sm:px-4 sm:py-3"
-      labelClassName="text-[8px] sm:text-[9px]"
+      labelClassName="text-[10px] sm:text-[11px]"
       iconClassName="left-2.5 sm:left-3"
     />
   )
@@ -49,7 +49,7 @@ interface CategoryChipsProps {
 export function CategoryChips({ value, onChange }: CategoryChipsProps) {
   return (
     <div className="space-y-1.5">
-      <label className="block font-orbitron text-[8px] sm:text-[9px] tracking-widest text-neutral-500 uppercase">
+      <label className="block font-orbitron text-[10px] sm:text-[11px] tracking-widest text-neutral-500 uppercase">
         Category
       </label>
       <div className="flex flex-wrap gap-1.5 sm:gap-2">
@@ -62,7 +62,7 @@ export function CategoryChips({ value, onChange }: CategoryChipsProps) {
               type="button"
               onClick={() => onChange(c.label)}
               className={cn(
-                'group relative inline-flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-3 sm:py-2 font-orbitron text-[8px] sm:text-[9px] font-semibold tracking-widest uppercase transition-colors duration-200 cursor-pointer',
+                'group relative inline-flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-3 sm:py-2 font-orbitron text-[10px] sm:text-[11px] font-semibold tracking-widest uppercase transition-colors duration-200 cursor-pointer',
                 'clip-hud-3',
                 active
                   ? 'border border-cyan-400/70 bg-cyan-500/15 text-cyan-300 shadow-[0_0_14px_-4px_rgba(0,212,255,0.7)]'
@@ -91,12 +91,12 @@ interface RangeProps {
 export function RangeRow({ label, left, right, error }: RangeProps) {
   return (
     <div className="space-y-1.5">
-      <label className="block font-orbitron text-[8px] sm:text-[9px] tracking-widest text-neutral-500 uppercase">
+      <label className="block font-orbitron text-[10px] sm:text-[11px] tracking-widest text-neutral-500 uppercase">
         {label}
       </label>
       <div className="flex items-center gap-1.5 sm:gap-2">
         {left}
-        <span className="font-orbitron text-[9px] sm:text-[10px] font-bold tracking-widest text-cyan-400/70">
+        <span className="font-orbitron text-[11px] sm:text-[10px] font-bold tracking-widest text-cyan-400/70">
           →
         </span>
         {right}

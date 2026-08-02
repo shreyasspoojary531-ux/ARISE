@@ -48,7 +48,7 @@ export function QuestSection({
       rightHeader={
         !isEmpty ? (
           <div className="flex flex-col items-end gap-0.5">
-            <span className="font-orbitron text-[9px] sm:text-[10px] font-bold text-cyan-400">
+            <span className="font-orbitron text-[11px] sm:text-[10px] font-bold text-cyan-400">
               {completed} / {quests.length}
             </span>
             <span className="font-mono text-[7px] tracking-wider text-neutral-700">
@@ -63,7 +63,7 @@ export function QuestSection({
         <button
           type="button"
           onClick={onCreate}
-          className="group relative inline-flex w-full items-center justify-center gap-2 px-3 py-2.5 sm:w-auto sm:px-4 font-orbitron text-[9px] sm:text-[10px] font-bold tracking-widest uppercase text-cyan-400 transition-all duration-200 hover:text-cyan-300 cursor-pointer [clip-path:polygon(0_5px,5px_0,100%_0,100%_calc(100%-5px),calc(100%-5px)_100%,0_100%)] before:absolute before:inset-0 before:-z-10 before:[clip-path:polygon(0_5px,5px_0,100%_0,100%_calc(100%-5px),calc(100%-5px)_100%,0_100%)] before:bg-cyan-500/20 hover:before:bg-cyan-500/30 before:transition-colors after:absolute after:inset-[1px] after:-z-10 after:[clip-path:polygon(0_4px,4px_0,100%_0,100%_calc(100%-4px),calc(100%-4px)_100%,0_100%)] after:bg-black/60 after:transition-colors hover:shadow-[0_0_18px_-6px_rgba(0,212,255,0.7)]"
+          className="group relative inline-flex w-full items-center justify-center gap-2 px-3 py-2.5 sm:w-auto sm:px-4 font-orbitron text-[11px] sm:text-[10px] font-bold tracking-widest uppercase text-cyan-400 transition-all duration-200 hover:text-cyan-300 cursor-pointer [clip-path:polygon(0_5px,5px_0,100%_0,100%_calc(100%-5px),calc(100%-5px)_100%,0_100%)] before:absolute before:inset-0 before:-z-10 before:[clip-path:polygon(0_5px,5px_0,100%_0,100%_calc(100%-5px),calc(100%-5px)_100%,0_100%)] before:bg-cyan-500/20 hover:before:bg-cyan-500/30 before:transition-colors after:absolute after:inset-[1px] after:-z-10 after:[clip-path:polygon(0_4px,4px_0,100%_0,100%_calc(100%-4px),calc(100%-4px)_100%,0_100%)] after:bg-black/60 after:transition-colors hover:shadow-[0_0_18px_-6px_rgba(0,212,255,0.7)]"
         >
           <Plus className="h-3.5 w-3.5 transition-transform duration-200 group-hover:rotate-90" />
           Create New Quest

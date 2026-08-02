@@ -89,7 +89,7 @@ export const StreakGridCard = memo(function StreakGridCard({
             />
             <div className="flex flex-col">
               <SectionLabel className="text-cyan-400/80">CURRENT STREAK</SectionLabel>
-              <span className="font-mono text-[8px] tracking-wider text-neutral-600">
+              <span className="font-mono text-[10px] tracking-wider text-neutral-600">
                 {grid.currentStreak > 0 ? 'CHAIN ACTIVE' : 'BEGIN TODAY'}
               </span>
             </div>
@@ -98,7 +98,7 @@ export const StreakGridCard = memo(function StreakGridCard({
             <span className="font-orbitron text-3xl font-black text-cyan-400 [text-shadow:0_0_20px_rgba(0,212,255,0.7)] animate-pulse-glow">
               {grid.currentStreak}
             </span>
-            <span className="font-orbitron text-[9px] font-bold tracking-wider text-cyan-400/70">
+            <span className="font-orbitron text-[11px] font-bold tracking-wider text-cyan-400/70">
               DAYS
             </span>
           </div>
@@ -161,7 +161,7 @@ export const StreakGridCard = memo(function StreakGridCard({
             </div>
             <SectionLabel>MORE</SectionLabel>
           </div>
-          <div className="flex items-center gap-3 font-mono text-[8px] tracking-wider text-neutral-500">
+          <div className="flex items-center gap-3 font-mono text-[10px] tracking-wider text-neutral-500">
             <span>
               LONGEST <span className="font-semibold text-white">{grid.longestStreak}D</span>
             </span>

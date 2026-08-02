@@ -32,8 +32,8 @@ export function SkillsPageContent() {
                     <ProgressBar value={skill.progress} height="h-1.5" />
                   </div>
                   <div className="mt-1 flex justify-between">
-                    <span className="font-mono text-[8px] tracking-wider text-neutral-700">PROFICIENCY</span>
-                    <span className="font-mono text-[8px] tracking-wider text-neutral-500">{skill.progress}%</span>
+                    <span className="font-mono text-[10px] tracking-wider text-neutral-700">PROFICIENCY</span>
+                    <span className="font-mono text-[10px] tracking-wider text-neutral-500">{skill.progress}%</span>
                   </div>
                 </div>
               </div>
@@ -54,7 +54,7 @@ export function SkillsPageContent() {
                   className="group flex flex-col items-center gap-1.5 border border-neutral-900 bg-black/50 p-3 transition-colors duration-200 hover:border-cyan-500/40 clip-hud-3"
                 >
                   <d.icon className="h-5 w-5 text-neutral-500 transition-colors group-hover:text-cyan-400" />
-                  <span className="text-center font-orbitron text-[8px] leading-tight tracking-wider text-neutral-500">
+                  <span className="text-center font-orbitron text-[10px] leading-tight tracking-wider text-neutral-500">
                     {d.label}
                   </span>
                   <span className="font-orbitron text-sm font-bold text-cyan-400">{d.level}</span>
@@ -91,7 +91,7 @@ export function SkillsPageContent() {
                 <span className="font-orbitron text-3xl font-black text-cyan-400 [text-shadow:0_0_18px_rgba(0,212,255,0.5)]">
                   {MENTAL_FORTITUDE_SCORE.toLocaleString()}
                 </span>
-                <span className="mt-1 font-orbitron text-[8px] tracking-[0.3em] text-neutral-600">
+                <span className="mt-1 font-orbitron text-[10px] tracking-[0.3em] text-neutral-600">
                   FORTITUDE
                 </span>
               </div>
@@ -104,7 +104,7 @@ export function SkillsPageContent() {
                 {MENTAL_DISCIPLINES.map((d) => (
                   <div key={d.label} className="flex items-center gap-2">
                     <d.icon className="h-3.5 w-3.5 text-cyan-500/60" />
-                    <span className="flex-1 font-orbitron text-[8px] tracking-widest text-neutral-500 sm:w-24 sm:flex-none">
+                    <span className="flex-1 font-orbitron text-[10px] tracking-widest text-neutral-500 sm:w-24 sm:flex-none">
                       {d.label}
                     </span>
                     <span className="font-orbitron text-[11px] font-bold text-white">{d.level}</span>

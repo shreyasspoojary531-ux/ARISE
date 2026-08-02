@@ -42,16 +42,16 @@ export function StatusDashboard() {
 
       {/* Thin HUD footer */}
       <footer className="flex flex-shrink-0 items-center justify-between border-t border-neutral-900 pt-2 mt-2">
-        <span className="font-mono text-[8px] tracking-wider text-neutral-800">
+        <span className="font-mono text-[10px] tracking-wider text-neutral-800">
           ARISE.SYS // STATUS_MODULE
         </span>
         <div className="flex items-center gap-2">
           <span className="w-1 h-1 bg-green-500 rounded-full animate-ping" />
-          <span className="font-orbitron text-[9px] tracking-[0.3em] text-green-500 uppercase">
+          <span className="font-orbitron text-[11px] tracking-[0.3em] text-green-500 uppercase">
             System Online
           </span>
         </div>
-        <span className="font-mono text-[8px] tracking-wider text-neutral-800">
+        <span className="font-mono text-[10px] tracking-wider text-neutral-800">
           VER 1.0.0 // STABLE
         </span>
       </footer>

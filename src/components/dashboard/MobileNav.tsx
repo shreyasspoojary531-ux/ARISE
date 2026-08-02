@@ -103,12 +103,12 @@ export function MobileNav({ playerName, avatarUrl, level, rank, logoutAction }: 
         <div className="flex items-center gap-2 border border-neutral-800 bg-black/40 px-2 py-1 clip-hud-3">
           <span className="flex items-center gap-1">
             <span className="font-orbitron text-[7px] tracking-[0.25em] text-neutral-600 uppercase">LV</span>
-            <span className="font-orbitron text-[9px] font-bold text-cyan-400">{level}</span>
+            <span className="font-orbitron text-[11px] font-bold text-cyan-400">{level}</span>
           </span>
           <span className="h-2.5 w-px bg-neutral-800" />
           <span className="flex items-center gap-1">
             <span className="font-orbitron text-[7px] tracking-[0.25em] text-neutral-600 uppercase">RANK</span>
-            <span className="font-orbitron text-[9px] font-bold text-cyan-400">{rank}</span>
+            <span className="font-orbitron text-[11px] font-bold text-cyan-400">{rank}</span>
           </span>
         </div>
 
@@ -211,7 +211,7 @@ export function MobileNav({ playerName, avatarUrl, level, rank, logoutAction }: 
                             >
                               {tab}
                             </span>
-                            <span className="font-sans text-[9px] text-neutral-600">
+                            <span className="font-sans text-[11px] text-neutral-600">
                               {tabSubtitles[tab]}
                             </span>
                           </span>
@@ -245,7 +245,7 @@ export function MobileNav({ playerName, avatarUrl, level, rank, logoutAction }: 
                         className="h-7 w-7 rounded-full border border-neutral-800 object-cover"
                       />
                     ) : (
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full border border-neutral-800 bg-neutral-950 font-orbitron text-[9px] font-bold text-cyan-300">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full border border-neutral-800 bg-neutral-950 font-orbitron text-[11px] font-bold text-cyan-300">
                         {playerName[0]?.toUpperCase()}
                       </span>
                     )}
@@ -258,7 +258,7 @@ export function MobileNav({ playerName, avatarUrl, level, rank, logoutAction }: 
                     <span className="truncate font-orbitron text-[11px] font-bold tracking-wider text-white">
                       {playerName}
                     </span>
-                    <span className="font-orbitron text-[8px] tracking-[0.25em] text-cyan-400/70 uppercase">
+                    <span className="font-orbitron text-[10px] tracking-[0.25em] text-cyan-400/70 uppercase">
                       Hunter
                     </span>
                   </span>

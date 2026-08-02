@@ -132,13 +132,13 @@ function DailyQuestRow({ quest }: { quest: DailyQuest }) {
               quest.completed ? 'text-green-500' : 'text-cyan-500/70 group-hover:text-cyan-400',
             )}
           />
-          <span className="truncate font-orbitron text-[9px] font-semibold tracking-widest text-neutral-200">
+          <span className="truncate font-orbitron text-[11px] font-semibold tracking-widest text-neutral-200">
             {quest.name}
           </span>
         </div>
         <span
           className={cn(
-            'shrink-0 font-orbitron text-[8px] font-bold tracking-wider',
+            'shrink-0 font-orbitron text-[10px] font-bold tracking-wider',
             quest.completed ? 'text-green-500' : 'text-cyan-400',
           )}
         >
@@ -151,7 +151,7 @@ function DailyQuestRow({ quest }: { quest: DailyQuest }) {
           height="h-1"
           barClassName={quest.completed ? 'bg-green-500 shadow-[0_0_8px_#22c55e]' : undefined}
         />
-        <span className="shrink-0 text-right font-mono text-[8px] tracking-wider text-neutral-500">
+        <span className="shrink-0 text-right font-mono text-[10px] tracking-wider text-neutral-500">
           {formatTime(quest.startTime)}
         </span>
       </div>
@@ -173,13 +173,13 @@ function LongTermQuestRow({ quest }: { quest: LongTermQuest }) {
               complete ? 'text-green-500' : 'text-cyan-500/70 group-hover:text-cyan-400',
             )}
           />
-          <span className="truncate font-orbitron text-[9px] font-semibold tracking-widest text-neutral-200">
+          <span className="truncate font-orbitron text-[11px] font-semibold tracking-widest text-neutral-200">
             {quest.name}
           </span>
         </div>
         <span
           className={cn(
-            'shrink-0 font-orbitron text-[9px] font-bold tracking-wider',
+            'shrink-0 font-orbitron text-[11px] font-bold tracking-wider',
             complete ? 'text-green-500' : 'text-cyan-400',
           )}
         >

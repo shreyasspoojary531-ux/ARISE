@@ -79,14 +79,14 @@ export function QuestModal({ open, type, initial, onSubmit, onClose }: QuestModa
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
                     <span className="w-1.5 h-1.5 bg-cyan-500 animate-pulse inline-block" />
-                    <span className="font-orbitron text-[8px] sm:text-[9px] tracking-[0.3em] text-cyan-400/80 font-semibold uppercase">
+                    <span className="font-orbitron text-[10px] sm:text-[11px] tracking-[0.3em] text-cyan-400/80 font-semibold uppercase">
                       {headerTag}
                     </span>
                   </div>
                   <h2 className="font-orbitron text-base sm:text-lg font-bold tracking-wider text-white uppercase">
                     {title}
                   </h2>
-                  <p className="font-mono text-[7px] sm:text-[8px] tracking-wider text-neutral-700">
+                  <p className="font-mono text-[7px] sm:text-[10px] tracking-wider text-neutral-700">
                     ARISE.SYS // QUEST_TERMINAL
                   </p>
                 </div>

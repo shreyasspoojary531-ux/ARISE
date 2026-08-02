@@ -185,7 +185,7 @@ export function StatTile({
       style={{ clipPath: 'polygon(0 4px, 4px 0, 100% 0, 100% calc(100% - 4px), calc(100% - 4px) 100%, 0 100%)' }}
     >
       <div className="flex items-center justify-between">
-        <span className="font-orbitron text-[8px] tracking-widest text-neutral-600 uppercase">{label}</span>
+        <span className="font-orbitron text-[10px] tracking-widest text-neutral-600 uppercase">{label}</span>
         {Icon && (
           <Icon className={cn(
             'w-3.5 h-3.5 transition-colors',
@@ -197,7 +197,7 @@ export function StatTile({
         <span className={cn('font-orbitron text-base font-bold', accent ? 'text-cyan-400' : 'text-white')}>
           {value}
         </span>
-        {unit && <span className="font-orbitron text-[9px] tracking-wider text-neutral-600">{unit}</span>}
+        {unit && <span className="font-orbitron text-[11px] tracking-wider text-neutral-600">{unit}</span>}
       </div>
     </div>
   )
@@ -208,7 +208,7 @@ export function StatTile({
  */
 export function SectionLabel({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn('font-orbitron text-[8px] tracking-[0.25em] text-neutral-600 uppercase', className)}>
+    <span className={cn('font-orbitron text-[10px] tracking-[0.25em] text-neutral-600 uppercase', className)}>
       {children}
     </span>
   )
