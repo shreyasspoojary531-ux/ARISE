@@ -1,34 +1,12 @@
-'use client'
-
 import { memo } from 'react'
-import { motion } from 'framer-motion'
 import { DASHBOARD_PARTICLES } from './mock-data'
 
-interface ParticleProps {
-  x: number
-  duration: number
-  delay: number
-  size: number
-}
-
-// Memoized so each particle renders independently without re-rendering siblings.
-const Particle = memo(function Particle({ x, duration, delay, size }: ParticleProps) {
-  return (
-    <motion.div
-      className="absolute rounded-full bg-cyan-400/40 will-change-transform"
-      style={{ left: `${x}%`, width: size, height: size, bottom: -4 }}
-      animate={{ y: [0, -1000], opacity: [0, 0.6, 0] }}
-      transition={{ duration, delay, repeat: Infinity, ease: 'linear' }}
-    />
-  )
-})
-
 /**
- * DashboardBackground — fixed, non-interactive layered backdrop:
- * masked cyber grid, dual radial glow blooms, faint CRT scanlines,
- * and slowly rising particles.
+ * DashboardBackground — fixed, non-interactive layered backdrop.
+ * Particles are pure CSS animations (no Framer Motion) so they never block
+ * the JS thread and are composited entirely on the GPU.
  */
-export function DashboardBackground() {
+export const DashboardBackground = memo(function DashboardBackground() {
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden>
       {/* Cyber grid with radial vignette mask */}
@@ -49,14 +27,22 @@ export function DashboardBackground() {
         }}
       />
 
-      {/* Rising particles — desktop only. The infinite Framer Motion tweens
-          are a meaningful CPU/GPU cost on mobile; the grid/glow/scanlines
-          above are cheap (pure CSS) and stay on for all breakpoints. */}
+      {/* Rising particles — desktop only, pure CSS (no Framer Motion JS overhead). */}
       <div className="hidden lg:block">
         {DASHBOARD_PARTICLES.map((p) => (
-          <Particle key={p.id} x={p.x} duration={p.duration} delay={p.delay} size={p.size} />
+          <div
+            key={p.id}
+            className="absolute rounded-full bg-cyan-400/40 will-change-transform"
+            style={{
+              left: `${p.x}%`,
+              width: p.size,
+              height: p.size,
+              bottom: -4,
+              animation: `bgParticleRise ${p.duration}s ${p.delay}s linear infinite`,
+            }}
+          />
         ))}
       </div>
     </div>
   )
-}
+})

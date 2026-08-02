@@ -218,3 +218,25 @@
 .scrollbar-hidden::-webkit-scrollbar {
   display: none;                   /* Chrome/Safari */
 }
+
+/* ── Background particle rise (CSS-only, replaces Framer Motion tweens) ──
+   GPU-composited: only animates opacity + transform, never layout props. */
+@keyframes bgParticleRise {
+  0%   { transform: translateY(0);     opacity: 0; }
+  10%  { opacity: 0.6; }
+  90%  { opacity: 0.6; }
+  100% { transform: translateY(-100vh); opacity: 0; }
+}
+
+/* ── Reduced-motion: disable all decorative animations ──────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer,
+  .animate-progress,
+  .animate-panel-rise,
+  .energy-line,
+  .animate-pulse-glow,
+  .nav-node-live {
+    animation: none !important;
+  }
+}
+

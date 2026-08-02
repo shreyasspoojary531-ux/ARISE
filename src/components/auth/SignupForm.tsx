@@ -4,94 +4,44 @@ import { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Eye, EyeOff, Mail, Lock, User, AlertCircle } from 'lucide-react'
 import { signup } from '@/app/auth/actions'
-import { useAuthStages } from '@/lib/use-auth-stages'
+import { useAuthStages } from '@/hooks/use-auth-stages'
+import { usePasswordStrength } from '@/hooks/use-password-strength'
+import { SIGNUP_STAGES } from '@/constants/auth'
 import { cn } from '@/lib/utils'
 import { HudInput, HudCheckbox } from '@/components/ui/hud-input'
+import { FormErrorAlert } from '@/components/ui/form-error-alert'
+import { PasswordStrengthMeter } from '@/components/ui/password-strength-meter'
+import { LoadingSpinner } from '@/components/ui/loading-spinner'
+import type { FormErrors } from '@/types/auth'
 
-// ── Password strength ─────────────────────────────────────────────────────
-
-function getStrength(pwd: string): number {
-  let score = 0
-  if (pwd.length >= 8) score++
-  if (/[A-Z]/.test(pwd)) score++
-  if (/[0-9]/.test(pwd)) score++
-  if (/[^A-Za-z0-9]/.test(pwd)) score++
-  return score
-}
-
-const STRENGTH_META: Record<number, { label: string; color: string; text: string }> = {
-  0: { label: '',       color: 'bg-neutral-800', text: ''             },
-  1: { label: 'WEAK',   color: 'bg-red-500',     text: 'text-red-400' },
-  2: { label: 'FAIR',   color: 'bg-orange-400',  text: 'text-orange-400' },
-  3: { label: 'GOOD',   color: 'bg-yellow-400',  text: 'text-yellow-400' },
-  4: { label: 'STRONG', color: 'bg-cyan-400',    text: 'text-cyan-400'  },
-}
-
-function StrengthMeter({ password }: { password: string }) {
-  const strength = getStrength(password)
-  const meta = STRENGTH_META[strength]
-
-  if (!password) return null
-
-  return (
-    <div className="space-y-1.5 pt-1">
-      <div className="flex gap-1">
-        {[1, 2, 3, 4].map((level) => (
-          <motion.div
-            key={level}
-            className={cn(
-              'h-[2px] flex-1 rounded-full transition-colors duration-300 origin-left',
-              strength >= level ? meta.color : 'bg-neutral-800',
-            )}
-            initial={{ scaleX: 0 }}
-            animate={{ scaleX: 1 }}
-            transition={{ duration: 0.3, delay: level * 0.05 }}
-          />
-        ))}
-      </div>
-      {strength > 0 && (
-        <span className={cn('font-orbitron text-[8px] tracking-widest', meta.text)}>
-          STRENGTH: {meta.label}
-        </span>
-      )}
-    </div>
-  )
-}
-
-// ── SignupForm ────────────────────────────────────────────────────────────
-
-type FormErrors = Partial<Record<'name' | 'email' | 'password' | 'confirmPassword' | 'terms', string>>
+type SignupFormErrors = FormErrors<'name' | 'email' | 'password' | 'confirmPassword' | 'terms'>
 
 export function SignupForm() {
-  const [name, setName]                 = useState('')
-  const [email, setEmail]               = useState('')
-  const [password, setPassword]         = useState('')
-  const [confirm, setConfirm]           = useState('')
-  const [showPassword, setShowPwd]      = useState(false)
-  const [showConfirm, setShowConfirm]   = useState(false)
-  const [acceptedTerms, setTerms]       = useState(false)
-  const [errors, setErrors]             = useState<FormErrors>({})
-  const [formError, setFormError]       = useState('')
-  const [isPending, startTransition]    = useTransition()
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [confirm, setConfirm] = useState('')
+  const [showPassword, setShowPwd] = useState(false)
+  const [showConfirm, setShowConfirm] = useState(false)
+  const [acceptedTerms, setTerms] = useState(false)
+  const [errors, setErrors] = useState<SignupFormErrors>({})
+  const [formError, setFormError] = useState('')
+  const [isPending, startTransition] = useTransition()
 
-  // Staged loading messages — "system initializing" feel
-  const { label: stageLabel, isFinalStage } = useAuthStages(isPending, [
-    { label: 'Initializing Profile...',   ms: 0    },
-    { label: 'Scanning attributes...',     ms: 800  },
-    { label: 'Preparing system...',         ms: 1800 },
-    { label: 'Hunter Registered',           ms: 2800 },
-  ])
+  const { isAcceptable } = usePasswordStrength(password)
+
+  const { label: stageLabel, isFinalStage } = useAuthStages(isPending, SIGNUP_STAGES)
 
   const validate = () => {
-    const errs: FormErrors = {}
-    if (!name.trim())                   errs.name = 'Display name is required.'
-    if (!email.trim())                  errs.email = 'Email is required.'
+    const errs: SignupFormErrors = {}
+    if (!name.trim()) errs.name = 'Display name is required.'
+    if (!email.trim()) errs.email = 'Email is required.'
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errs.email = 'Enter a valid email.'
-    if (!password)                      errs.password = 'Password is required.'
-    else if (getStrength(password) < 2) errs.password = 'Password is too weak. Add uppercase, numbers, or symbols.'
-    if (!confirm)                       errs.confirmPassword = 'Please confirm your password.'
-    else if (password !== confirm)      errs.confirmPassword = 'Passwords do not match.'
-    if (!acceptedTerms)                 errs.terms = 'You must accept the terms to continue.'
+    if (!password) errs.password = 'Password is required.'
+    else if (!isAcceptable) errs.password = 'Password is too weak. Add uppercase, numbers, or symbols.'
+    if (!confirm) errs.confirmPassword = 'Please confirm your password.'
+    else if (password !== confirm) errs.confirmPassword = 'Passwords do not match.'
+    if (!acceptedTerms) errs.terms = 'You must accept the terms to continue.'
     setErrors(errs)
     return Object.keys(errs).length === 0
   }
@@ -107,33 +57,16 @@ export function SignupForm() {
       fd.set('email', email)
       fd.set('password', password)
       const result = await signup(fd)
-      // signup() now uses redirect() on success — this code only runs on error
       if (result?.error) {
         setFormError(result.error)
       }
-      // Success = server-side redirect, no client navigation needed
     })
   }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      {/* Form-level error */}
-      <AnimatePresence>
-        {formError && (
-          <motion.div
-            key="form-err"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            className="flex items-start gap-2.5 border border-red-500/30 bg-red-500/10 px-3 py-3 clip-hud-4"
-          >
-            <AlertCircle size={13} className="text-red-400 shrink-0 mt-0.5" />
-            <span className="font-sans text-xs text-red-300">{formError}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <FormErrorAlert message={formError} />
 
-      {/* Display Name */}
       <HudInput
         id="name"
         label="Display Name"
@@ -145,7 +78,6 @@ export function SignupForm() {
         autoComplete="name"
       />
 
-      {/* Email */}
       <HudInput
         id="email"
         label="Email Address"
@@ -158,7 +90,6 @@ export function SignupForm() {
         autoComplete="email"
       />
 
-      {/* Password + strength meter */}
       <HudInput
         id="password"
         label="Password"
@@ -179,10 +110,9 @@ export function SignupForm() {
         }
         error={errors.password}
         autoComplete="new-password"
-        extra={<StrengthMeter password={password} />}
+        extra={<PasswordStrengthMeter password={password} />}
       />
 
-      {/* Confirm Password */}
       <HudInput
         id="confirm-password"
         label="Confirm Password"
@@ -205,7 +135,6 @@ export function SignupForm() {
         autoComplete="new-password"
       />
 
-      {/* Terms */}
       <div className="space-y-1">
         <HudCheckbox
           id="terms"
@@ -233,7 +162,6 @@ export function SignupForm() {
         )}
       </div>
 
-      {/* Submit */}
       <motion.button
         type="submit"
         disabled={isPending}
@@ -252,7 +180,7 @@ export function SignupForm() {
         {isPending ? (
           <>
             {!isFinalStage ? (
-              <div className="w-3.5 h-3.5 rounded-full border border-cyan-700 border-t-cyan-400 animate-spin" />
+              <LoadingSpinner />
             ) : (
               <motion.div
                 initial={{ scale: 0 }}

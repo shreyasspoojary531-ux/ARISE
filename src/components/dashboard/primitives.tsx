@@ -70,7 +70,7 @@ export function HudPanel({
   return (
     <section
       className={cn(
-        'relative border border-neutral-800/70 bg-neutral-950/50 backdrop-blur-md transition-colors duration-300',
+        'relative border border-neutral-800/70 bg-neutral-950/60 transition-colors duration-300',
         bodyClassName ?? 'p-4 sm:p-5',
         scanline && 'hud-scanline',
         energyLine && 'overflow-hidden',

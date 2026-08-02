@@ -2,30 +2,25 @@
 
 import { useState, useTransition } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Eye, EyeOff, Mail, Lock, AlertCircle } from 'lucide-react'
+import { Eye, EyeOff, Mail, Lock } from 'lucide-react'
 import { login } from '@/app/auth/actions'
-import { useAuthStages } from '@/lib/use-auth-stages'
+import { useAuthStages } from '@/hooks/use-auth-stages'
+import { LOGIN_STAGES } from '@/constants/auth'
 import { cn } from '@/lib/utils'
 import { HudInput, HudCheckbox } from '@/components/ui/hud-input'
-
-// ── LoginForm ─────────────────────────────────────────────────────────────
+import { FormErrorAlert } from '@/components/ui/form-error-alert'
+import { LoadingSpinner } from '@/components/ui/loading-spinner'
 
 export function LoginForm() {
-  const [email, setEmail]           = useState('')
-  const [password, setPassword]     = useState('')
-  const [showPassword, setShow]     = useState(false)
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShow] = useState(false)
   const [rememberMe, setRememberMe] = useState(false)
-  const [errors, setErrors]         = useState<{ email?: string; password?: string }>({})
-  const [formError, setFormError]   = useState('')
+  const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
+  const [formError, setFormError] = useState('')
   const [isPending, startTransition] = useTransition()
 
-  // Staged loading messages — creates a "system booting" feel
-  const { label: stageLabel, isFinalStage } = useAuthStages(isPending, [
-    { label: 'Authenticating...',       ms: 0    },
-    { label: 'Verifying credentials...', ms: 800  },
-    { label: 'Accessing system...',      ms: 1800 },
-    { label: 'Access Granted',          ms: 2800 },
-  ])
+  const { label: stageLabel, isFinalStage } = useAuthStages(isPending, LOGIN_STAGES)
 
   const validate = () => {
     const errs: typeof errors = {}
@@ -46,33 +41,16 @@ export function LoginForm() {
       fd.set('email', email)
       fd.set('password', password)
       const result = await login(fd)
-      // login() now uses redirect() on success — this code only runs on error
       if (result?.error) {
         setFormError(result.error)
       }
-      // Success = server-side redirect, no client navigation needed
     })
   }
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      {/* Form-level error */}
-      <AnimatePresence>
-        {formError && (
-          <motion.div
-            key="form-err"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            className="flex items-start gap-2.5 border border-red-500/30 bg-red-500/10 px-3 py-3 clip-hud-4"
-          >
-            <AlertCircle size={13} className="text-red-400 shrink-0 mt-0.5" />
-            <span className="font-sans text-xs text-red-300">{formError}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <FormErrorAlert message={formError} />
 
-      {/* Email */}
       <HudInput
         id="email"
         label="Email Address"
@@ -85,7 +63,6 @@ export function LoginForm() {
         autoComplete="email"
       />
 
-      {/* Password */}
       <HudInput
         id="password"
         label="Password"
@@ -108,7 +85,6 @@ export function LoginForm() {
         autoComplete="current-password"
       />
 
-      {/* Remember me + Forgot password */}
       <div className="flex items-center justify-between pt-0.5">
         <HudCheckbox
           id="remember-me"
@@ -124,7 +100,6 @@ export function LoginForm() {
         </a>
       </div>
 
-      {/* Submit */}
       <motion.button
         type="submit"
         disabled={isPending}
@@ -143,7 +118,7 @@ export function LoginForm() {
         {isPending ? (
           <>
             {!isFinalStage ? (
-              <div className="w-3.5 h-3.5 rounded-full border border-cyan-700 border-t-cyan-400 animate-spin" />
+              <LoadingSpinner />
             ) : (
               <motion.div
                 initial={{ scale: 0 }}

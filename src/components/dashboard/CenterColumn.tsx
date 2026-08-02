@@ -3,7 +3,7 @@
 import { memo } from 'react'
 import { motion } from 'framer-motion'
 import { PHYSICAL_FITNESS } from './mock-data'
-import { HudPanel, PanelHeader, SectionLabel, StatTile } from './primitives'
+import { HudPanel, SectionLabel, StatTile } from './primitives'
 import { ProfileFrame } from './ProfileFrame'
 
 const PANEL_VARIANTS = {

@@ -1,19 +1,12 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { motion, AnimatePresence } from "framer-motion";
 import { submitPlayerRegistration } from "@/app/auth/actions";
-import { AlertCircle } from "lucide-react";
 import { OnboardingInput } from "./OnboardingInput";
+import { FormErrorAlert } from "@/components/ui/form-error-alert";
+import { AsyncButton } from "@/components/ui/async-button";
+import { SUGGESTED_GOALS, MIN_AGE, MAX_AGE } from "@/constants/onboarding";
 import { cn } from "@/lib/utils";
-
-const SUGGESTED_GOALS = [
-  "Build Muscle",
-  "Lose Weight",
-  "Learn Programming",
-  "Improve Discipline",
-  "Become Financially Independent",
-];
 
 export function PlayerRegistrationForm() {
   const [name, setName] = useState("");
@@ -29,8 +22,8 @@ export function PlayerRegistrationForm() {
     if (!age.trim()) errs.age = "Age is required.";
     else {
       const ageNum = Number(age);
-      if (!Number.isInteger(ageNum) || ageNum < 13 || ageNum > 120)
-        errs.age = "Enter a valid age (13–120).";
+      if (!Number.isInteger(ageNum) || ageNum < MIN_AGE || ageNum > MAX_AGE)
+        errs.age = `Enter a valid age (${MIN_AGE}–${MAX_AGE}).`;
     }
     if (!goal.trim()) errs.goal = "Primary goal is required.";
     setErrors(errs);
@@ -48,33 +41,16 @@ export function PlayerRegistrationForm() {
       fd.set("age", age);
       fd.set("goal", goal);
       const result = await submitPlayerRegistration(fd);
-      // submitPlayerRegistration() now uses redirect() on success — this only runs on error
       if (result?.error) {
         setFormError(result.error);
       }
-      // Success = server-side redirect, no client navigation needed
     });
   };
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
-      {/* Form-level error */}
-      <AnimatePresence>
-        {formError && (
-          <motion.div
-            key="form-err"
-            initial={{ opacity: 0, y: -6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            className="flex items-start gap-2.5 border border-red-500/30 bg-red-500/10 px-3 py-3 [clip-path:polygon(0_4px,4px_0,100%_0,100%_calc(100%-4px),calc(100%-4px)_100%,0_100%)]"
-          >
-            <AlertCircle size={13} className="text-red-400 shrink-0 mt-0.5" />
-            <span className="font-sans text-xs text-red-300">{formError}</span>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <FormErrorAlert message={formError} />
 
-      {/* Full Name */}
       <OnboardingInput
         id="name"
         label="Full Name"
@@ -88,7 +64,6 @@ export function PlayerRegistrationForm() {
         autoComplete="name"
       />
 
-      {/* Age */}
       <OnboardingInput
         id="age"
         label="Age"
@@ -104,7 +79,6 @@ export function PlayerRegistrationForm() {
         autoComplete="off"
       />
 
-      {/* Primary Goal */}
       <div className="space-y-2">
         <OnboardingInput
           id="goal"
@@ -118,7 +92,6 @@ export function PlayerRegistrationForm() {
           error={errors.goal}
           autoComplete="off"
         />
-        {/* Suggested goals */}
         <div className="flex flex-wrap gap-1.5">
           {SUGGESTED_GOALS.map((g) => (
             <button
@@ -142,28 +115,15 @@ export function PlayerRegistrationForm() {
         </div>
       </div>
 
-      {/* Continue button */}
-      <motion.button
+      <AsyncButton
         type="submit"
-        disabled={isPending}
-        whileHover={isPending ? {} : { scale: 1.01 }}
-        whileTap={isPending ? {} : { scale: 0.99 }}
-        className="w-full relative flex items-center justify-center gap-2.5 font-orbitron text-[11px] tracking-widest uppercase font-bold mt-2 py-3.5 transition-all duration-200 disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer [clip-path:polygon(0_6px,6px_0,100%_0,100%_calc(100%-6px),calc(100%-6px)_100%,0_100%)]
-          before:absolute before:inset-0 before:-z-10 before:[clip-path:polygon(0_6px,6px_0,100%_0,100%_calc(100%-6px),calc(100%-6px)_100%,0_100%))]
-          before:bg-cyan-500/30 hover:before:bg-cyan-400/40 before:transition-colors
-          after:absolute after:inset-[1px] after:-z-10 after:[clip-path:polygon(0_5px,5px_0,100%_0,100%_calc(100%-5px),calc(100%-5px)_100%,0_100%))]
-          after:bg-cyan-950/30 hover:after:bg-cyan-950/50 after:transition-colors
-          text-cyan-400 hover:text-cyan-300"
+        isPending={isPending}
+        loadingText="Processing..."
+        variant="cyan"
+        className="w-full h-12 mt-2"
       >
-        {isPending ? (
-          <>
-            <div className="w-3.5 h-3.5 rounded-full border border-cyan-700 border-t-cyan-400 animate-spin" />
-            Processing...
-          </>
-        ) : (
-          "▶  CONTINUE"
-        )}
-      </motion.button>
+        ▶  CONTINUE
+      </AsyncButton>
     </form>
   );
 }
